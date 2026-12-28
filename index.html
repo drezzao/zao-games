@@ -4550,7 +4550,7 @@ const CARTES_BASE = {"clans":[{"id":"one-piece","nom":"One Piece","v":"#f06b6b"}
 const JEUX = {
   son: { nom: "Blind test", desc: "Le titre et l'artiste", themes: Object.keys(THEMES), defaut: ["Variété française", "Rap français", "Années 80", "Années 90 et 2000", "Tubes récents", "Musiques de films (trouve le film)"], un: "Morceau", nb: [5, 10, 15, 20, 30], duree: [15, 20, 30], regle: "Le titre et l'artiste valent chacun de 50 à 100 points : plus tu réponds vite, plus tu marques." },
   image: { nom: "L'œuvre en 1 image", desc: "L'image se dézoome peu à peu", themes: Object.keys(IMAGES), un: "Image", nb: [5, 10, 15, 20, 30], duree: [20, 30, 45], regle: "Trouve le film, la série, l'anime ou le jeu. De 50 à 100 points selon ta vitesse." },
-  perso: { nom: "Devine le perso", desc: "Flou au début, puis des indices", themes: Object.keys(PERSOS), defaut: Object.keys(PERSOS).filter(t => !t.startsWith("Pokémon")), un: "Perso", nb: [5, 10, 15, 20, 30], duree: [20, 30, 45], regle: "L'image devient nette petit à petit. De 50 à 100 points selon ta vitesse." },
+  perso: { nom: "Devine le perso", desc: "Flou au début, net à la fin", themes: Object.keys(PERSOS), defaut: Object.keys(PERSOS).filter(t => !t.startsWith("Pokémon")), un: "Perso", nb: [5, 10, 15, 20, 30], duree: [20, 30, 45], regle: "L'image devient nette petit à petit. De 50 à 100 points selon ta vitesse." },
   mystere: { nom: "Le mystère", desc: "Des questions, oui ou non", themes: Object.keys(MYSTERES), un: "Mystère", nb: [1, 3, 5], regle: "À ton tour : pose une question, demande un indice ou tente une réponse. Une mauvaise réponse te fait passer ton prochain tour. Moins il y a eu de questions, plus celui qui trouve marque de points." },
   replique: { nom: "La réplique", desc: "Quelle phrase va avec l'image ?", themes: Object.keys(REPLIQUES), un: "Réplique", nb: [5, 10, 15, 20], duree: [15, 20, 30], regle: "Quatre versions de la même réplique, une seule est exacte. Une seule tentative, de 50 à 100 points selon ta vitesse." },
   emoji: { nom: "Émojis", desc: "Une œuvre cachée en émojis", themes: Object.keys(EMOJIS), un: "Énigme", nb: [5, 10, 15, 20, 30], duree: [20, 30, 45], regle: "Trouve l'œuvre qui se cache derrière les émojis. De 50 à 100 points selon ta vitesse." },
@@ -5648,8 +5648,8 @@ function verifierFin() {
 /* --- Préparer une manche de chaque jeu : renvoie { m: média, parts: réponses, rep: solution } --- */
 const FABRIQUE = {
   son: c => trouver(c),
-  async image(c) { const [noms, ref] = c, n = noms.split(";"), url = await chercherImage(ref); return url && { m: { type: "zoom", url, foyer: [25 + Math.random() * 50, 20 + Math.random() * 45] }, parts: [["Trouvé", n]], rep: { titre: n[0], liste: n[0], image: url }, indices: [[.6, premiere(n[0])]] }; },
-  async perso(c) { const [noms, ref, oeuvre] = c, n = noms.split(";"), url = await chercherImage(ref); return url && { m: { type: "flou", url }, parts: [["Trouvé", n]], rep: { titre: n[0], sous: oeuvre, liste: n[0] + " (" + oeuvre + ")", image: url }, indices: [[.4, "Univers : " + oeuvre], [.7, premiere(n[0])]] }; },
+  async image(c) { const [noms, ref] = c, n = noms.split(";"), url = await chercherImage(ref); return url && { m: { type: "zoom", url, foyer: [25 + Math.random() * 50, 20 + Math.random() * 45] }, parts: [["Trouvé", n]], rep: { titre: n[0], liste: n[0], image: url } }; },
+  async perso(c) { const [noms, ref, oeuvre] = c, n = noms.split(";"), url = await chercherImage(ref); return url && { m: { type: "flou", url }, parts: [["Trouvé", n]], rep: { titre: n[0], sous: oeuvre, liste: n[0] + " (" + oeuvre + ")", image: url } }; },
   async replique(c, tout) {
     const [phrase, qui, oeuvre, ref] = c, url = await chercherImage(ref); if (!url) return null;
     // les quatre choix sont la même réplique, à un détail près
@@ -5658,8 +5658,8 @@ const FABRIQUE = {
     const choix = melange([phrase, ...autres]);
     return { m: { type: "net", url, choix }, parts: [], consigne: "Quelle réplique culte va avec cette image ?", rep: { titre: phrase, sous: qui === oeuvre ? oeuvre : qui + ", " + oeuvre, liste: "« " + phrase + " » " + qui + ", " + oeuvre, image: url, bon: choix.indexOf(phrase) } };
   },
-  emoji(c) { const n = c[1].split(";"); return { m: { type: "emoji", txt: c[0] }, parts: [["Trouvé", n]], rep: { titre: n[0], liste: c[0] + " " + n[0] }, indices: [[.5, premiere(n[0])]] }; },
-  drapeau(c) { const n = c[1].split(";"), url = "https://flagcdn.com/w640/" + c[0] + ".png"; return { m: { type: "net", url }, parts: [["Trouvé", n]], rep: { titre: n[0], liste: n[0], image: url }, indices: [[.6, premiere(n[0])]] }; }
+  emoji(c) { const n = c[1].split(";"); return { m: { type: "emoji", txt: c[0] }, parts: [["Trouvé", n]], rep: { titre: n[0], liste: c[0] + " " + n[0] } }; },
+  drapeau(c) { const n = c[1].split(";"), url = "https://flagcdn.com/w640/" + c[0] + ".png"; return { m: { type: "net", url }, parts: [["Trouvé", n]], rep: { titre: n[0], liste: n[0], image: url } }; }
 };
 const LISTES = { image: IMAGES, perso: PERSOS, replique: REPLIQUES, emoji: EMOJIS, drapeau: DRAPEAUX, fiche: FICHES, meme: MOTS, nous: NOUS, prefere: PREFERES, avant: DATES, chiffre: CHIFFRES };
 
